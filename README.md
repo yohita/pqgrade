@@ -18,9 +18,10 @@ public CA issues post-quantum certificates yet.
 post-quantum key exchange, 9 of the top 10.
 
 **How it works.** A Cloudflare Pages Function opens a raw TCP socket (`cloudflare:sockets`), writes a
-hand-built ClientHello ([src/tls.ts](src/tls.ts)), and parses the plaintext ServerHello. Targets Workers
-can't reach fall back to a small Go service ([probe/](probe/)), which also checks SSH key exchange
-(`mlkem768x25519-sha256`) and runs the top-sites scans. Nothing beyond the hello is ever sent; see
+hand-built ClientHello ([src/tls.ts](src/tls.ts)), and parses the plaintext ServerHello. Cloudflare-hosted
+targets, which Workers can't open sockets to, fall back to a small Node.js service on our own server
+([probe-node/](probe-node/)) running the same code. It also checks SSH key exchange (`mlkem768x25519-sha256`).
+The top-sites scans use a Go tool ([probe/](probe/)). Nothing beyond the hello is ever sent; see
 [SECURITY.md](SECURITY.md), including how to opt out.
 
 ## Layout
@@ -37,7 +38,8 @@ can't reach fall back to a small Go service ([probe/](probe/)), which also check
 | `src/guard.ts` | Hostname validation, DoH resolution, private/reserved IP blocking. |
 | `src/probe.ts` | Workers `connect()` probe + fallback to our own Go probe server. |
 | `src/grade.ts` | A–F grading and copy. |
-| `probe/` | Go fallback probe for our own server: `/v1/tls` (with cert details) and `/v1/ssh` (KEXINIT algorithm list), plus `scan` subcommand. Deploy notes in `probe/deploy/`. |
+| `probe-node/` | **Fallback probe for our own server** (Node.js 22+). Same ClientHello code as the Worker; used for Cloudflare-hosted sites, which Workers can't reach. Setup in [probe-node/README.md](probe-node/README.md). |
+| `probe/` | Go tools: the top-sites `scan` subcommand, plus an alternative Go probe server (`/v1/tls` with cert details, `/v1/ssh`). |
 | `scan/` | Top-sites scan results (Tranco list, JSON + Markdown summary). |
 | `scripts/og.py` | Regenerates `public/og.png`. |
 
@@ -82,7 +84,7 @@ python3 scripts/site-data.py   # refresh public/data/state.json, which drives th
 
 ## Open TODOs
 
-- Verify Workers `connect()` from production against Cloudflare-hosted targets; wire `PROBE_URL` if it is blocked.
+- Deploy `probe-node` and set `PROBE_URL` / `PROBE_TOKEN` (confirmed: Workers can't reach Cloudflare-hosted sites).
 - Dashboard config above (WAF rule, Turnstile keys, KV).
 - Dynamic per-host OG image; SSH check in the UI (via probe server); cert details in the report; API/CLI.
 

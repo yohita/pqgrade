@@ -1,3 +1,6 @@
+> **Prefer [probe-node/](../../probe-node/)** for the production fallback: it runs the same code as the Worker.
+> This Go server is kept as an alternative (it adds certificate details).
+
 # Deploying the probe on our own server
 
 The probe listens on `127.0.0.1:8080` only. The Worker reaches it through a Cloudflare Tunnel, so no inbound port is opened.

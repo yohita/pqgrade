@@ -1,0 +1,32 @@
+[Unit]
+Description=pqgrade fallback probe (Node.js)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/bin/env node /opt/pqgrade-probe/server.mjs
+EnvironmentFile=/etc/pqgrade-probe.env
+# PROBE_TOKEN=...            same value as the Pages secret PROBE_TOKEN
+# PROBE_ADDR=127.0.0.1:8787  reached only through the local reverse proxy (CloudPanel nginx) or cloudflared
+DynamicUser=yes
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+LockPersonality=yes
+# No MemoryDenyWriteExecute: V8's JIT needs writable+executable memory.
+SystemCallFilter=@system-service
+CapabilityBoundingSet=
+MemoryMax=256M
+TasksMax=128
+
+[Install]
+WantedBy=multi-user.target

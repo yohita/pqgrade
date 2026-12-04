@@ -5,13 +5,17 @@
   "scripts": {
     "dev": "wrangler pages dev",
     "deploy": "wrangler pages deploy",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p probe-node",
+    "build:probe": "esbuild probe-node/server.ts --bundle --platform=node --target=node22 --format=esm --outfile=probe-node/dist/server.mjs",
+    "package:probe": "npm run -s build:probe && rm -rf probe-node/dist/pqgrade-probe && mkdir -p probe-node/dist/pqgrade-probe && cp probe-node/dist/server.mjs probe-node/deploy/pqgrade-probe.service probe-node/deploy/setup.sh probe-node/dist/pqgrade-probe/"
   },
   "dependencies": {
     "@noble/post-quantum": "^0.5.2"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261202.1",
+    "@types/node": "^22.20.7",
+    "esbuild": "^0.28.2",
     "typescript": "^5.9.3",
     "wrangler": "^4.171.0"
   }

@@ -4,3 +4,5 @@ node_modules/
 probe/pqgrade-probe
 probe/.env
 .DS_Store
+probe/dist/
+probe-node/dist/

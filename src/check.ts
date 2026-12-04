@@ -57,7 +57,12 @@ export async function freshReport(env: Env, host: string, port: number): Promise
   } catch (edgeErr) {
     // Workers sockets can't reach some destinations (notably Cloudflare's own ranges). Try our own server.
     if (!env.PROBE_URL || !env.PROBE_TOKEN) {
-      throw new CheckError(502, `Could not probe ${host}:${port}: ${(edgeErr as Error).message}`);
+      const msg = (edgeErr as Error).message;
+      if (/cannot connect to the specified address|HTTP-based service/i.test(msg)) {
+        // Workers can't open sockets to Cloudflare's own IP ranges.
+        throw new CheckError(502, `${host} is served by Cloudflare, and our Cloudflare-hosted checker can't reach Cloudflare sites directly yet. Try again soon.`);
+      }
+      throw new CheckError(502, `Could not probe ${host}:${port}: ${msg}`);
     }
     try {
       tls = await probeViaServer(env.PROBE_URL, env.PROBE_TOKEN, host, port);
