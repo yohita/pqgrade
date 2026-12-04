@@ -62,6 +62,13 @@ func resolvePublic(ctx context.Context, host string) (netip.Addr, error) {
 	if len(host) > 253 || !hostRe.MatchString(host) {
 		return netip.Addr{}, errors.New("invalid hostname")
 	}
+	if txts, err := net.DefaultResolver.LookupTXT(ctx, host); err == nil {
+		for _, t := range txts {
+			if strings.TrimSpace(t) == "pqgrade-optout=1" {
+				return netip.Addr{}, errors.New("hostname has opted out of pqgrade checks")
+			}
+		}
+	}
 	addrs, err := net.DefaultResolver.LookupNetIP(ctx, "ip", host)
 	if err != nil || len(addrs) == 0 {
 		return netip.Addr{}, errors.New("hostname does not resolve")

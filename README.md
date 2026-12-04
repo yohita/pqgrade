@@ -1,6 +1,27 @@
-# pqgrade.com
+# pqgrade
 
-Outside-in check: does a server negotiate post-quantum (ML-KEM hybrid) key exchange?
+**Does your server speak post-quantum TLS?** [pqgrade.com](https://pqgrade.com) sends your server one TLS
+ClientHello offering `X25519MLKEM768`, the hybrid post-quantum key exchange that Chrome, Firefox, Safari and
+Cloudflare already use, and grades what it picks. You get a grade, a fix for your stack, and a badge.
+
+![pqgrade](public/og.png)
+
+- **A**: post-quantum hybrid key exchange. Recorded traffic is safe from "harvest now, decrypt later".
+- **B**: supports it, but only after a HelloRetryRequest round trip.
+- **C**: TLS 1.3 with classical key exchange only.
+- **D**: TLS 1.2 or older. **F**: handshake refused.
+
+pqgrade never claims a site is "quantum safe". Certificates are still classical everywhere, because no
+public CA issues post-quantum certificates yet.
+
+**What we found** ([scan/](scan/)): on 2026-12-04, 63.3% of the reachable Tranco top-1000 sites negotiated
+post-quantum key exchange, 9 of the top 10.
+
+**How it works.** A Cloudflare Pages Function opens a raw TCP socket (`cloudflare:sockets`), writes a
+hand-built ClientHello ([src/tls.ts](src/tls.ts)), and parses the plaintext ServerHello. Targets Workers
+can't reach fall back to a small Go service ([probe/](probe/)), which also checks SSH key exchange
+(`mlkem768x25519-sha256`) and runs the top-sites scans. Nothing beyond the hello is ever sent; see
+[SECURITY.md](SECURITY.md), including how to opt out.
 
 ## Layout
 
@@ -63,3 +84,7 @@ docker run --rm -v "$PWD/probe":/src -v "$PWD/scan":/scan -w /src golang:1.26 sh
 - Verify Workers `connect()` from production against Cloudflare-hosted targets; wire `PROBE_URL` if it is blocked.
 - Dashboard config above (WAF rule, Turnstile keys, KV).
 - Dynamic per-host OG image; SSH check in the UI (via probe server); cert details in the report; API/CLI.
+
+## License
+
+[MIT](LICENSE). Scan input from the [Tranco list](https://tranco-list.eu/); see [scan/README.md](scan/README.md) for attribution.

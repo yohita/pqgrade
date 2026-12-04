@@ -59,6 +59,16 @@ export function isBlockedV6(ip: string): boolean {
   return false;
 }
 
+/** Site owners can opt out of checks and badges with a TXT record `pqgrade-optout=1` on the hostname. */
+export async function optedOut(host: string): Promise<boolean> {
+  const res = await fetch(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(host)}&type=TXT`, {
+    headers: { accept: "application/dns-json" },
+  });
+  if (!res.ok) return false;
+  const j = (await res.json()) as { Answer?: { type: number; data: string }[] };
+  return (j.Answer ?? []).some((a) => a.type === 16 && a.data.replace(/"/g, "").trim() === "pqgrade-optout=1");
+}
+
 /** Pick a public address to connect to; throws if the name resolves to anything private. */
 export async function publicAddress(host: string): Promise<string> {
   const { v4, v6 } = await resolve(host);

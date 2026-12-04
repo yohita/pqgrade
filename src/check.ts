@@ -1,5 +1,5 @@
 // Shared check pipeline used by /api/check, /badge/<host>.svg and per-host page previews.
-import { publicAddress } from "./guard";
+import { optedOut, publicAddress } from "./guard";
 import { gradeTls, type Grade } from "./grade";
 import { probeTls, probeViaServer } from "./probe";
 import type { RateLimiter } from "./ratelimit";
@@ -41,6 +41,8 @@ export async function cachedReport(env: Env, host: string, port: number): Promis
 
 /** Probe (edge first, then our own server), grade, and cache. Callers handle rate limiting / bot checks. */
 export async function freshReport(env: Env, host: string, port: number): Promise<Report> {
+  if (await optedOut(host)) throw new CheckError(403, `${host} has opted out of pqgrade checks.`);
+
   let address: string;
   try {
     address = await publicAddress(host);
