@@ -1,0 +1,65 @@
+:root {
+  --bg: #fbfaf7;
+  --fg: #1b1d21;
+  --muted: #5f6570;
+  --card: #ffffff;
+  --line: #e4e2dc;
+  --accent: #3b5bdb;
+  --good: #2b8a3e;
+  --warn: #c77700;
+  --bad: #c92a2a;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121316;
+    --fg: #ececee;
+    --muted: #9ba1ab;
+    --card: #1b1c20;
+    --line: #2c2e34;
+    --accent: #7c95ff;
+    --good: #51cf66;
+    --warn: #fcc419;
+    --bad: #ff6b6b;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+main { max-width: 680px; margin: 0 auto; padding: 48px 16px 24px; }
+h1 { font-size: 2.4rem; margin: 0; letter-spacing: -0.03em; }
+h1 span { color: var(--accent); }
+h2 { font-size: 1.1rem; margin: 0 0 .5rem; }
+.tagline { color: var(--muted); margin: .25rem 0 2rem; }
+code { font: .9em ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+form { display: flex; gap: 8px; margin-bottom: 24px; }
+input, select, button {
+  font: inherit; padding: 10px 12px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--card); color: var(--fg);
+}
+input { flex: 1; min-width: 0; }
+button { background: var(--accent); color: #fff; border: 0; font-weight: 600; cursor: pointer; }
+button[disabled] { opacity: .6; cursor: progress; }
+
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+.fine p { color: var(--muted); font-size: .95rem; }
+
+#result .grade { display: flex; align-items: center; gap: 16px; margin-bottom: 12px; }
+#result .letter { font-size: 3rem; font-weight: 800; line-height: 1; width: 64px; text-align: center; }
+.g-A .letter { color: var(--good); }
+.g-B .letter, .g-C .letter { color: var(--warn); }
+.g-D .letter, .g-F .letter { color: var(--bad); }
+#result ul { padding-left: 1.1rem; margin: .5rem 0 0; }
+#result .err { color: var(--bad); }
+.ok { color: var(--good); font-weight: 600; }
+.no { color: var(--bad); font-weight: 600; }
+
+footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 24px 16px 40px; }
+footer a { color: inherit; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+@media (max-width: 480px) { form { flex-wrap: wrap; } input { flex-basis: 100%; } }

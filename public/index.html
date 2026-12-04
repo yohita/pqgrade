@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>pqgrade — is your server post-quantum ready?</title>
+  <meta name="description" content="Check whether a website or server negotiates post-quantum (ML-KEM hybrid) key exchange. Free, outside-in, no signup.">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>pq<span>grade</span></h1>
+      <p class="tagline">Does your server speak post-quantum TLS? Find out in five seconds.</p>
+    </header>
+
+    <form id="check" autocomplete="off">
+      <label for="host" class="sr-only">Hostname</label>
+      <input id="host" name="host" placeholder="example.com" spellcheck="false" autocapitalize="off" required>
+      <select id="port" name="port" aria-label="Port">
+        <option value="443">443</option>
+        <option value="8443">8443</option>
+      </select>
+      <button type="submit">Grade it</button>
+    </form>
+
+    <section id="result" hidden aria-live="polite"></section>
+
+    <section id="browser" class="card">
+      <h2>Is <em>your</em> browser post-quantum?</h2>
+      <p id="browser-result">Checking…</p>
+    </section>
+
+    <section class="card fine">
+      <h2>What this checks</h2>
+      <p>We open a connection to your server, send a TLS ClientHello offering
+        <code>X25519MLKEM768</code> (the hybrid post-quantum key exchange shipped by Chrome, Firefox, Safari and Cloudflare) alongside classical <code>X25519</code>,
+        and read which one your server picks. Nothing else is sent.</p>
+      <p>A good grade means recorded traffic is protected against "harvest now, decrypt later".
+        It does <strong>not</strong> make you "quantum safe": certificates are still classical everywhere, because nobody's are post-quantum yet.</p>
+    </section>
+  </main>
+  <footer>Built by <a href="https://yohita.com" rel="noopener">Yohita</a></footer>
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

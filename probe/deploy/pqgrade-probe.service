@@ -1,0 +1,31 @@
+[Unit]
+Description=pqgrade fallback probe
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/local/bin/pqgrade-probe
+EnvironmentFile=/etc/pqgrade-probe.env
+# PROBE_TOKEN=...      (same value as the Worker's PROBE_TOKEN secret)
+# PROBE_ADDR=127.0.0.1:8080
+DynamicUser=yes
+Restart=on-failure
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallFilter=@system-service
+CapabilityBoundingSet=
+MemoryMax=256M
+TasksMax=256
+
+[Install]
+WantedBy=multi-user.target

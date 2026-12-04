@@ -1,0 +1,15 @@
+name = "pqgrade"
+compatibility_date = "2025-11-01"
+pages_build_output_dir = "public"
+
+# Report cache (~1h). Create with: npx wrangler kv namespace create CACHE
+# [[kv_namespaces]]
+# binding = "CACHE"
+# id = "<fill in>"
+
+[vars]
+# Go fallback probe on our own server (behind Cloudflare Tunnel). Empty = disabled.
+PROBE_URL = ""
+# Secrets (set with `npx wrangler pages secret put NAME`, or .dev.vars locally):
+#   PROBE_TOKEN       shared bearer token for the Go probe
+#   TURNSTILE_SECRET  Turnstile secret key (empty = Turnstile not enforced)
