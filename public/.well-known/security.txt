@@ -2,3 +2,4 @@ Contact: mailto:security@pqgrade.com
 Expires: 2027-12-01T00:00:00.000Z
 Preferred-Languages: en
 Canonical: https://pqgrade.com/.well-known/security.txt
+Policy: https://github.com/yohita/pqgrade/blob/main/SECURITY.md
