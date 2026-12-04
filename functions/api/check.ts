@@ -1,16 +1,6 @@
-import { ALLOWED_PORTS, normalizeHost, publicAddress } from "../../src/guard";
-import { gradeTls } from "../../src/grade";
-import { probeTls, probeViaServer } from "../../src/probe";
-import type { HelloResult } from "../../src/tls";
-
-interface Env {
-  CACHE?: KVNamespace;
-  PROBE_URL?: string;
-  PROBE_TOKEN?: string;
-  TURNSTILE_SECRET?: string;
-}
-
-const CACHE_TTL = 3600;
+import { CheckError, cachedReport, freshReport, type Env } from "../../src/check";
+import { ALLOWED_PORTS, normalizeHost } from "../../src/guard";
+import { allow } from "../../src/ratelimit";
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -40,38 +30,17 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   if (!host) return json({ error: "Enter a valid public hostname, like example.com" }, 400);
   if (!ALLOWED_PORTS.has(port)) return json({ error: "Only ports 443 and 8443 are allowed" }, 400);
 
-  const key = `tls:${host}:${port}`;
-  const cached = await env.CACHE?.get(key, "json");
-  if (cached) return json({ ...(cached as object), cached: true });
+  const cached = await cachedReport(env, host, port);
+  if (cached) return json({ ...cached, cached: true });
 
-  // TODO: per-IP rate limit (Workers Rate Limiting binding) before probing.
-  if (!(await turnstileOk(env, request))) return json({ error: "Bot check failed, please retry" }, 403);
+  const ip = request.headers.get("cf-connecting-ip") ?? "local";
+  if (!(await allow(ip, env.RATE_LIMITER))) return json({ error: "Too many checks, slow down a little and try again in a minute." }, 429);
+  if (!(await turnstileOk(env, request))) return json({ error: "Bot check failed, please retry." }, 403);
 
-  let address: string;
   try {
-    address = await publicAddress(host);
+    return json({ ...(await freshReport(env, host, port)), cached: false });
   } catch (e) {
-    return json({ error: (e as Error).message }, 400);
+    if (e instanceof CheckError) return json({ error: e.message }, e.status);
+    throw e;
   }
-
-  let tls: HelloResult;
-  let via = "edge";
-  try {
-    tls = await probeTls(address, port, host);
-  } catch (edgeErr) {
-    // Workers sockets can't reach some destinations (notably Cloudflare's own ranges). Try our own server.
-    if (!env.PROBE_URL || !env.PROBE_TOKEN) {
-      return json({ error: `Could not probe ${host}:${port}: ${(edgeErr as Error).message}` }, 502);
-    }
-    try {
-      tls = await probeViaServer(env.PROBE_URL, env.PROBE_TOKEN, host, port);
-      via = "probe-server";
-    } catch (e) {
-      return json({ error: `Could not probe ${host}:${port}: ${(e as Error).message}` }, 502);
-    }
-  }
-
-  const report = { host, port, address, via, tls, grade: gradeTls(tls), checkedAt: new Date().toISOString() };
-  await env.CACHE?.put(key, JSON.stringify(report), { expirationTtl: CACHE_TTL });
-  return json({ ...report, cached: false });
 };

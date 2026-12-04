@@ -38,11 +38,18 @@ const vec16 = (...parts: (Uint8Array | number[])[]) => { const b = concat(...par
 const vec8 = (...parts: (Uint8Array | number[])[]) => { const b = concat(...parts); return concat([b.length], b); };
 const ext = (type: number, ...body: (Uint8Array | number[])[]) => concat(u16(type), vec16(...body));
 
-export function buildClientHello(serverName: string | null): Uint8Array {
+/** A real X25519 public key. Raw random bytes aren't safe: strict stacks (e.g. Windows Schannel)
+ *  reject non-canonical points with illegal_parameter. */
+async function x25519PublicKey(): Promise<Uint8Array> {
+  const kp = (await crypto.subtle.generateKey({ name: "X25519" }, true, ["deriveBits"])) as CryptoKeyPair;
+  return new Uint8Array((await crypto.subtle.exportKey("raw", kp.publicKey)) as ArrayBuffer);
+}
+
+export async function buildClientHello(serverName: string | null): Promise<Uint8Array> {
   // X25519MLKEM768 key share = ML-KEM-768 encapsulation key (1184) || X25519 public key (32).
-  // The server will reject a malformed ML-KEM key, so it must be a real one; the X25519 half can be any 32 bytes.
+  // Both halves must be valid keys or servers reject the hello. Like browsers, reuse the X25519 key for both shares.
   const { publicKey: mlkemEk } = ml_kem768.keygen();
-  const x25519 = rand(32);
+  const x25519 = await x25519PublicKey();
 
   const cipherSuites = [
     0x1301, 0x1302, 0x1303,                    // TLS 1.3
@@ -65,7 +72,7 @@ export function buildClientHello(serverName: string | null): Uint8Array {
     ext(0x002d, vec8([0x01])),                                          // psk_key_exchange_modes: psk_dhe_ke
     ext(0x0033, vec16(                                                  // key_share
       u16(0x11ec), vec16(mlkemEk, x25519),
-      u16(0x001d), vec16(rand(32)),
+      u16(0x001d), vec16(x25519),
     )),
   );
 

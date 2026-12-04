@@ -5,6 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>pqgrade — is your server post-quantum ready?</title>
   <meta name="description" content="Check whether a website or server negotiates post-quantum (ML-KEM hybrid) key exchange. Free, outside-in, no signup.">
+  <link rel="canonical" href="https://pqgrade.com/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="pqgrade">
+  <meta property="og:title" content="pqgrade — is your server post-quantum ready?">
+  <meta property="og:description" content="Free check: does your website negotiate post-quantum (ML-KEM hybrid) TLS key exchange? Get a grade and a fix in five seconds.">
+  <meta property="og:url" content="https://pqgrade.com/">
+  <meta property="og:image" content="https://pqgrade.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
@@ -23,6 +34,7 @@
       </select>
       <button type="submit">Grade it</button>
     </form>
+    <div id="turnstile"></div>
 
     <section id="result" hidden aria-live="polite"></section>
 
@@ -38,6 +50,7 @@
         and read which one your server picks. Nothing else is sent.</p>
       <p>A good grade means recorded traffic is protected against "harvest now, decrypt later".
         It does <strong>not</strong> make you "quantum safe": certificates are still classical everywhere, because nobody's are post-quantum yet.</p>
+      <p>Privacy: we store the hostname and its grade for an hour so repeat checks are fast. No accounts, no cookies, no tracking.</p>
     </section>
   </main>
   <footer>Built by <a href="https://yohita.com" rel="noopener">Yohita</a></footer>

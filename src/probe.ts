@@ -17,7 +17,7 @@ export async function probeTls(address: string, port: number, sni: string): Prom
     return await withTimeout((async () => {
       await socket.opened;
       const writer = socket.writable.getWriter();
-      await writer.write(buildClientHello(sni));
+      await writer.write(await buildClientHello(sni));
       writer.releaseLock();
 
       const reader = socket.readable.getReader();

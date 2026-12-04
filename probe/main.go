@@ -121,6 +121,10 @@ func handler(allowedPorts map[int]bool, probe func(ctx context.Context, host str
 }
 
 func main() {
+	if len(os.Args) > 1 && os.Args[1] == "scan" {
+		runScan(os.Args[2:])
+		return
+	}
 	if token == "" {
 		log.Fatal("PROBE_TOKEN must be set")
 	}

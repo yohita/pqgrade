@@ -10,6 +10,8 @@ pages_build_output_dir = "public"
 [vars]
 # Go fallback probe on our own server (behind Cloudflare Tunnel). Empty = disabled.
 PROBE_URL = ""
+# Turnstile site key (public). Empty = widget not shown.
+TURNSTILE_SITEKEY = ""
 # Secrets (set with `npx wrangler pages secret put NAME`, or .dev.vars locally):
 #   PROBE_TOKEN       shared bearer token for the Go probe
 #   TURNSTILE_SECRET  Turnstile secret key (empty = Turnstile not enforced)
