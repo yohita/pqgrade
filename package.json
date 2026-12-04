@@ -11,8 +11,8 @@
     "@noble/post-quantum": "^0.5.2"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^4.20251201.0",
+    "@cloudflare/workers-types": "^5.20261202.1",
     "typescript": "^5.9.3",
-    "wrangler": "^4.50.0"
+    "wrangler": "^4.171.0"
   }
 }
