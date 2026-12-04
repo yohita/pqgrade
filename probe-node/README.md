@@ -5,7 +5,7 @@ Cloudflare-hosted site. When that happens it asks this small service on our own 
 It runs the **same** ClientHello builder, parser and SSRF guard as the Worker (`src/tls.ts`, `src/guard.ts`),
 bundled into one file. The only thing the server needs is Node.js 22+.
 
-It listens on `127.0.0.1:8787` only. A local reverse proxy (CloudPanel's nginx, or a Cloudflare Tunnel) puts it
+It listens on `127.0.0.1:18787` only. A local reverse proxy (CloudPanel's nginx, or a Cloudflare Tunnel) puts it
 behind HTTPS at `https://probe.pqgrade.com`; every request needs the bearer token.
 
 ## Install on a CloudPanel server
@@ -26,7 +26,7 @@ behind HTTPS at `https://probe.pqgrade.com`; every request needs the bearer toke
 
    It checks for Node.js 22+ and a free port, installs `/opt/pqgrade-probe` as a hardened systemd service with a
    random token in `/etc/pqgrade-probe.env`, creates a CloudPanel **reverse proxy** site
-   (`clpctl site:add:reverse-proxy`) to `127.0.0.1:8787`, issues a Let's Encrypt certificate, tests both ends,
+   (`clpctl site:add:reverse-proxy`) to `127.0.0.1:18787`, issues a Let's Encrypt certificate, tests both ends,
    and prints the token. Re-run it any time to update; the token is kept.
 
 4. **Cloudflare Pages** > pqgrade > Settings > Variables and secrets (Production): add secret
@@ -35,7 +35,7 @@ behind HTTPS at `https://probe.pqgrade.com`; every request needs the bearer toke
 Check: `https://pqgrade.pages.dev/api/check?host=cloudflare.com` returns a grade with `"via":"probe-server"`.
 
 Without CloudPanel, run `bash setup.sh` without `DOMAIN` and use any reverse proxy or `cloudflared` to
-`http://127.0.0.1:8787`.
+`http://127.0.0.1:18787`.
 
 ## API
 

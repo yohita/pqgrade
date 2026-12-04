@@ -15,7 +15,7 @@ import { normalizeHost, optedOut, publicAddress } from "../src/guard";
 import { buildClientHello, parseServerResponse, type HelloResult } from "../src/tls";
 
 const TOKEN = process.env.PROBE_TOKEN ?? "";
-const [BIND_HOST, BIND_PORT] = (process.env.PROBE_ADDR ?? "127.0.0.1:8787").split(":");
+const [BIND_HOST, BIND_PORT] = (process.env.PROBE_ADDR ?? "127.0.0.1:18787").split(":");
 const TIMEOUT_MS = 5000;
 const MAX_CONCURRENT = 32;
 const TLS_PORTS = new Set([443, 8443]);

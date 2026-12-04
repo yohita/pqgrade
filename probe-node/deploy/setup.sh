@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Install or update the pqgrade probe on this server. Safe to re-run (updates code, keeps the token).
 #
-#   sudo bash setup.sh                                   # service only (127.0.0.1:8787)
+#   sudo bash setup.sh                                   # service only (127.0.0.1:18787)
 #   sudo DOMAIN=probe.pqgrade.com bash setup.sh          # + CloudPanel reverse proxy + Let's Encrypt
 #
 # Run it from the folder holding server.mjs and pqgrade-probe.service.
 set -euo pipefail
 cd "$(dirname "$0")"
 
-PORT="${PROBE_PORT:-8787}"
+PORT="${PROBE_PORT:-18787}"
 DOMAIN="${DOMAIN:-}"
 SITE_USER="${SITE_USER:-pqprobe}"
 say() { printf '\n\033[1m==> %s\033[0m\n' "$*"; }
@@ -66,7 +66,7 @@ if [ -n "$DOMAIN" ]; then
 
   say "Let's Encrypt certificate for $DOMAIN"
   server_ip="$(curl -4 -fsS https://api.ipify.org || true)"
-  dns_ip="$(getent ahostsv4 "$DOMAIN" | awk 'NR==1{print $1}')"
+  dns_ip="$(getent ahostsv4 "$DOMAIN" 2>/dev/null | awk 'NR==1{print $1}' || true)"
   echo "server IP: ${server_ip:-?}   $DOMAIN resolves to: ${dns_ip:-nothing}"
   if [ -n "$server_ip" ] && [ "$dns_ip" != "$server_ip" ]; then
     echo "DNS for $DOMAIN doesn't point here yet. Add an A record $DOMAIN -> $server_ip (DNS only / grey cloud),"
