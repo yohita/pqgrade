@@ -1,0 +1,212 @@
+{
+  "date": "2026-12-04",
+  "source": "Tranco top 1,000",
+  "scanned": 1000,
+  "reachable": 766,
+  "pq": 485,
+  "tls13": 644,
+  "grades": {
+    "A": 485,
+    "D": 122,
+    "C": 159
+  },
+  "groups": [
+    {
+      "name": "X25519MLKEM768",
+      "count": 485
+    },
+    {
+      "name": "X25519",
+      "count": 200
+    },
+    {
+      "name": "CurveP256",
+      "count": 70
+    },
+    {
+      "name": "CurveP384",
+      "count": 11
+    }
+  ],
+  "tiers": [
+    {
+      "label": "Top 10",
+      "reachable": 10,
+      "pq": 9
+    },
+    {
+      "label": "Top 100",
+      "reachable": 76,
+      "pq": 47
+    },
+    {
+      "label": "Top 1,000",
+      "reachable": 766,
+      "pq": 485
+    }
+  ],
+  "notable": [
+    {
+      "host": "google.com",
+      "grade": "A",
+      "group": "X25519MLKEM768",
+      "rank": 1
+    },
+    {
+      "host": "youtube.com",
+      "grade": "A",
+      "group": "X25519MLKEM768",
+      "rank": 10
+    },
+    {
+      "host": "facebook.com",
+      "grade": "A",
+      "group": "X25519MLKEM768",
+      "rank": 4
+    },
+    {
+      "host": "apple.com",
+      "grade": "A",
+      "group": "X25519MLKEM768",
+      "rank": 12
+    },
+    {
+      "host": "microsoft.com",
+      "grade": "A",
+      "group": "X25519MLKEM768",
+      "rank": 8
+    },
+    {
+      "host": "linkedin.com",
+      "grade": "A",
+      "group": "X25519MLKEM768",
+      "rank": 16
+    },
+    {
+      "host": "chatgpt.com",
+      "grade": "A",
+      "group": "X25519MLKEM768",
+      "rank": 107
+    },
+    {
+      "host": "whatsapp.com",
+      "grade": "A",
+      "group": "X25519MLKEM768",
+      "rank": 63
+    },
+    {
+      "host": "zoom.us",
+      "grade": "A",
+      "group": "X25519MLKEM768",
+      "rank": 56
+    },
+    {
+      "host": "paypal.com",
+      "grade": "A",
+      "group": "X25519MLKEM768",
+      "rank": 173
+    },
+    {
+      "host": "spotify.com",
+      "grade": "A",
+      "group": "X25519MLKEM768",
+      "rank": 78
+    },
+    {
+      "host": "x.com",
+      "grade": "A",
+      "group": "X25519MLKEM768",
+      "rank": 46
+    },
+    {
+      "host": "reddit.com",
+      "grade": "A",
+      "group": "X25519MLKEM768",
+      "rank": 114
+    },
+    {
+      "host": "nytimes.com",
+      "grade": "A",
+      "group": "X25519MLKEM768",
+      "rank": 157
+    },
+    {
+      "host": "amazon.com",
+      "grade": "C",
+      "group": "X25519",
+      "rank": 27
+    },
+    {
+      "host": "wikipedia.org",
+      "grade": "C",
+      "group": "X25519",
+      "rank": 37
+    },
+    {
+      "host": "netflix.com",
+      "grade": "C",
+      "group": "X25519",
+      "rank": 39
+    },
+    {
+      "host": "github.com",
+      "grade": "C",
+      "group": "X25519",
+      "rank": 34
+    },
+    {
+      "host": "office.com",
+      "grade": "C",
+      "group": "CurveP384",
+      "rank": 25
+    },
+    {
+      "host": "bing.com",
+      "grade": "C",
+      "group": "CurveP384",
+      "rank": 44
+    },
+    {
+      "host": "azure.com",
+      "grade": "C",
+      "group": "X25519",
+      "rank": 17
+    },
+    {
+      "host": "stripe.com",
+      "grade": "C",
+      "group": "X25519",
+      "rank": 228
+    },
+    {
+      "host": "slack.com",
+      "grade": "C",
+      "group": "X25519",
+      "rank": 281
+    },
+    {
+      "host": "yahoo.com",
+      "grade": "C",
+      "group": "X25519",
+      "rank": 72
+    },
+    {
+      "host": "imdb.com",
+      "grade": "C",
+      "group": "X25519",
+      "rank": 272
+    },
+    {
+      "host": "samsung.com",
+      "grade": "D",
+      "group": "CurveP256",
+      "rank": 121
+    },
+    {
+      "host": "baidu.com",
+      "grade": "D",
+      "group": "CurveP256",
+      "rank": 87
+    }
+  ]
+}

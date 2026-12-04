@@ -76,7 +76,8 @@ Markdown: `[![PQGRADE](https://pqgrade.com/badge/example.com.svg)](https://pqgra
 ```bash
 curl -sfL -o scan/data/tranco-top1000.csv https://tranco-list.eu/download/<LIST_ID>/1000   # id from tranco-list.eu/api/lists/date/latest
 docker run --rm -v "$PWD/probe":/src -v "$PWD/scan":/scan -w /src golang:1.26 sh -c \
-  'go build -o /tmp/p . && cd /scan && /tmp/p scan -list data/tranco-top1000.csv -n 1000 -out results.json -summary summary.md'
+  'go build -o /tmp/p . && cd /scan && /tmp/p scan -list data/tranco-top1000.csv -n 1000 -out results-YYYY-MM-DD.json -summary summary-YYYY-MM-DD.md'
+python3 scripts/site-data.py   # refresh public/data/state.json, which drives the homepage infographics
 ```
 
 ## Open TODOs

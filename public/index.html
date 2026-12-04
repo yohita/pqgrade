@@ -15,45 +15,306 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#f7f6f2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d0e12" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <pattern id="lattice" width="28" height="28" patternUnits="userSpaceOnUse" patternTransform="skewX(-18)">
+        <circle cx="2" cy="2" r="1.6" class="lattice-dot"/>
+      </pattern>
+      <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 0L10 5L0 10z" class="arrow-head"/>
+      </marker>
+      <marker id="arrow-good" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 0L10 5L0 10z" fill="var(--good)"/>
+      </marker>
+      <marker id="arrow-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 0L10 5L0 10z" fill="var(--warn)"/>
+      </marker>
+      <marker id="arrow-bad" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 0L10 5L0 10z" fill="var(--bad)"/>
+      </marker>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none"/></symbol>
+      <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 7.6-1.7" fill="none"/></symbol>
+    </defs>
+  </svg>
+
+  <nav class="nav">
+    <a class="logo" href="/" aria-label="pqgrade home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" class="logo-bg"/><g class="logo-dots"><circle cx="9" cy="9" r="2"/><circle cx="19" cy="7" r="2"/><circle cx="7" cy="19" r="2"/><circle cx="17" cy="17" r="2.6"/><circle cx="27" cy="15" r="2"/><circle cx="15" cy="27" r="2"/><circle cx="25" cy="25" r="2"/></g><path d="M9 9L17 17L25 25M19 7L17 17L15 27" class="logo-lines"/></svg>
+      <span>pq<b>grade</b></span>
+    </a>
+    <div class="nav-links">
+      <a href="#state">State of the web</a>
+      <a href="#how">How it works</a>
+      <a href="#badge">Badge</a>
+      <a href="https://github.com/yohita/pqgrade" rel="noopener">GitHub</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="pulse"></span> X25519MLKEM768 checker</p>
+      <h1>Is your server ready for the <em>quantum</em> era?</h1>
+      <p class="lede">Traffic recorded today can be decrypted by a quantum computer tomorrow.
+        We send your server one TLS hello and check whether it answers with post-quantum key exchange.</p>
+
+      <form id="check" autocomplete="off">
+        <label for="host" class="sr-only">Hostname</label>
+        <div class="field">
+          <span class="field-prefix" aria-hidden="true">https://</span>
+          <input id="host" name="host" placeholder="example.com" spellcheck="false" autocapitalize="off" required>
+          <select id="port" name="port" aria-label="Port">
+            <option value="443">:443</option>
+            <option value="8443">:8443</option>
+          </select>
+        </div>
+        <button type="submit">Grade it</button>
+      </form>
+      <div id="turnstile"></div>
+      <ul class="trust">
+        <li>One ClientHello, nothing else</li>
+        <li>No signup, no cookies</li>
+        <li><a href="https://github.com/yohita/pqgrade" rel="noopener">Open source</a></li>
+      </ul>
+      <p class="try">Try:
+        <a href="/google.com" data-try>google.com</a>
+        <a href="/github.com" data-try>github.com</a>
+        <a href="/cloudflare.com" data-try>cloudflare.com</a>
+      </p>
+    </div>
+
+    <figure class="hero-art" aria-label="Illustration: a client offers a hybrid post-quantum key share and the server answers in kind, while an eavesdropper records the traffic">
+      <svg viewBox="0 0 520 440" role="img">
+        <rect width="520" height="440" fill="url(#lattice)"/>
+        <g class="lattice-vec">
+          <path d="M60 380L190 300L330 330L470 240"/>
+          <path d="M90 90L190 300L250 160L330 330"/>
+        </g>
+
+        <!-- eavesdropper -->
+        <g class="eaves" transform="translate(260 58)">
+          <rect x="-74" y="-26" width="148" height="52" rx="14" class="card-shape"/>
+          <circle cx="-44" cy="0" r="11" class="reel"/><circle cx="-14" cy="0" r="11" class="reel"/>
+          <path d="M-44 11H-14" class="reel-tape"/>
+          <circle cx="-44" cy="0" r="3" class="reel-hub"/><circle cx="-14" cy="0" r="3" class="reel-hub"/>
+          <text x="10" y="-2" class="t-label">recording</text>
+          <text x="10" y="13" class="t-sub">for later…</text>
+          <circle cx="62" cy="-14" r="4" class="rec-dot"/>
+        </g>
+        <path d="M260 84V150" class="tap"/>
+
+        <!-- client -->
+        <g transform="translate(40 170)">
+          <rect width="150" height="104" rx="14" class="card-shape"/>
+          <rect width="150" height="24" rx="14" class="card-top"/>
+          <rect y="12" width="150" height="12" class="card-top"/>
+          <circle cx="16" cy="12" r="3.5" class="dot-a"/><circle cx="28" cy="12" r="3.5" class="dot-b"/><circle cx="40" cy="12" r="3.5" class="dot-c"/>
+          <text x="16" y="52" class="t-label">client</text>
+          <text x="16" y="72" class="t-mono">X25519</text>
+          <text x="16" y="89" class="t-mono accent">+ ML-KEM-768</text>
+        </g>
+
+        <!-- server -->
+        <g transform="translate(330 160)">
+          <rect width="150" height="124" rx="14" class="card-shape"/>
+          <g class="rack">
+            <rect x="16" y="16" width="118" height="24" rx="6"/><rect x="16" y="48" width="118" height="24" rx="6"/><rect x="16" y="80" width="118" height="24" rx="6"/>
+          </g>
+          <circle cx="120" cy="28" r="3.5" class="led"/><circle cx="120" cy="60" r="3.5" class="led"/><circle cx="120" cy="92" r="3.5" class="led led-2"/>
+          <text x="28" y="32" class="t-sub">your</text><text x="28" y="64" class="t-sub">server</text>
+        </g>
+
+        <!-- handshake -->
+        <path d="M196 200C250 160 280 160 324 196" class="flow" marker-end="url(#arrow)"/>
+        <path d="M324 250C280 290 250 290 196 254" class="flow flow-back" marker-end="url(#arrow-good)"/>
+        <g transform="translate(260 162)"><rect x="-70" y="-14" width="140" height="28" rx="14" class="pill"/><text y="5" class="t-pill">ClientHello</text></g>
+        <g transform="translate(260 290)"><rect x="-82" y="-14" width="164" height="28" rx="14" class="pill pill-good"/><text y="5" class="t-pill good">✓ X25519MLKEM768</text></g>
+
+        <!-- lattice lock -->
+        <g transform="translate(260 372)">
+          <circle r="34" class="lock-ring"/>
+          <use href="#i-lock" x="-15" y="-17" width="30" height="30" class="lock-icon"/>
+          <text y="56" class="t-sub center">lattice-sealed</text>
+        </g>
+      </svg>
+    </figure>
+  </header>
+
   <main>
-    <header>
-      <h1>pq<span>grade</span></h1>
-      <p class="tagline">Does your server speak post-quantum TLS? Find out in five seconds.</p>
-    </header>
-
-    <form id="check" autocomplete="off">
-      <label for="host" class="sr-only">Hostname</label>
-      <input id="host" name="host" placeholder="example.com" spellcheck="false" autocapitalize="off" required>
-      <select id="port" name="port" aria-label="Port">
-        <option value="443">443</option>
-        <option value="8443">8443</option>
-      </select>
-      <button type="submit">Grade it</button>
-    </form>
-    <div id="turnstile"></div>
-
     <section id="result" hidden aria-live="polite"></section>
 
-    <section id="browser" class="card">
-      <h2>Is <em>your</em> browser post-quantum?</h2>
-      <p id="browser-result">Checking…</p>
+    <section id="state" class="section">
+      <div class="section-head">
+        <p class="kicker">State of the web</p>
+        <h2>How many of the world's top sites are post-quantum?</h2>
+        <p class="sub" id="state-sub">Loading the latest scan…</p>
+      </div>
+      <div id="state-body" class="state-grid"></div>
     </section>
 
-    <section class="card fine">
-      <h2>What this checks</h2>
-      <p>We open a connection to your server, send a TLS ClientHello offering
-        <code>X25519MLKEM768</code> (the hybrid post-quantum key exchange shipped by Chrome, Firefox, Safari and Cloudflare) alongside classical <code>X25519</code>,
-        and read which one your server picks. Nothing else is sent.</p>
-      <p>A good grade means recorded traffic is protected against "harvest now, decrypt later".
-        It does <strong>not</strong> make you "quantum safe": certificates are still classical everywhere, because nobody's are post-quantum yet.</p>
-      <p>Privacy: we store the hostname and its grade for an hour so repeat checks are fast. No accounts, no cookies, no tracking.</p>
+    <section id="hndl" class="section">
+      <div class="section-head">
+        <p class="kicker">Why now</p>
+        <h2>Harvest now, decrypt later</h2>
+        <p class="sub">Nobody needs a quantum computer today to attack today's traffic. They only need to <b>record</b> it
+          and wait. Key exchange is what decides whether that recording ever becomes readable.</p>
+      </div>
+      <figure class="card hndl-art">
+        <svg viewBox="0 0 760 270" role="img" aria-label="Timeline: traffic recorded today is decrypted after quantum computers arrive if key exchange is classical, but stays sealed with post-quantum hybrid key exchange">
+          <defs>
+            <linearGradient id="fade-bad" gradientUnits="userSpaceOnUse" x1="190" y1="0" x2="640" y2="0"><stop offset="0" stop-color="var(--muted)" stop-opacity=".35"/><stop offset="1" stop-color="var(--bad)"/></linearGradient>
+            <linearGradient id="fade-good" gradientUnits="userSpaceOnUse" x1="190" y1="0" x2="640" y2="0"><stop offset="0" stop-color="var(--muted)" stop-opacity=".35"/><stop offset="1" stop-color="var(--good)"/></linearGradient>
+          </defs>
+          <g class="t-col">
+            <text x="160" y="26" class="t-label center">Today</text>
+            <text x="160" y="44" class="t-sub center">traffic recorded</text>
+            <text x="420" y="26" class="t-label center">Q-Day</text>
+            <text x="420" y="44" class="t-sub center">quantum computer arrives</text>
+            <text x="680" y="26" class="t-label center">Then</text>
+            <text x="680" y="44" class="t-sub center">what can they read?</text>
+          </g>
+          <path d="M420 58V250" class="qday-line"/>
+
+          <!-- lane: classical -->
+          <text x="10" y="108" class="t-lane">Classical</text>
+          <text x="10" y="124" class="t-mono small">X25519 only</text>
+          <path d="M186 112H640" stroke="url(#fade-bad)" class="lane" marker-end="url(#arrow-bad)"/>
+          <g transform="translate(160 112)"><circle r="22" class="node"/><circle cx="-7" r="6" class="reel"/><circle cx="7" r="6" class="reel"/><path d="M-7 6H7" class="reel-tape"/></g>
+          <g transform="translate(420 112)" class="atom"><ellipse rx="22" ry="8"/><ellipse rx="22" ry="8" transform="rotate(60)"/><ellipse rx="22" ry="8" transform="rotate(-60)"/><circle r="3.5" class="nucleus"/></g>
+          <g transform="translate(680 112)"><circle r="26" class="node node-bad"/><use href="#i-unlock" x="-13" y="-15" width="26" height="26" class="lock-bad"/></g>
+          <text x="680" y="158" class="t-sub center bad">decrypted</text>
+
+          <!-- lane: hybrid -->
+          <text x="10" y="210" class="t-lane">PQ hybrid</text>
+          <text x="10" y="226" class="t-mono small">X25519MLKEM768</text>
+          <path d="M186 214H640" stroke="url(#fade-good)" class="lane" marker-end="url(#arrow-good)"/>
+          <g transform="translate(160 214)"><circle r="22" class="node"/><circle cx="-7" r="6" class="reel"/><circle cx="7" r="6" class="reel"/><path d="M-7 6H7" class="reel-tape"/></g>
+          <g transform="translate(420 214)" class="atom"><ellipse rx="22" ry="8"/><ellipse rx="22" ry="8" transform="rotate(60)"/><ellipse rx="22" ry="8" transform="rotate(-60)"/><circle r="3.5" class="nucleus"/></g>
+          <g transform="translate(680 214)"><circle r="26" class="node node-good"/><use href="#i-lock" x="-13" y="-15" width="26" height="26" class="lock-good"/></g>
+          <text x="680" y="260" class="t-sub center good">still sealed</text>
+        </svg>
+        <figcaption>An attacker who stores a classical handshake can solve for the session key once a large quantum computer exists.
+          A hybrid handshake also needs ML-KEM broken, and ML-KEM is built to resist quantum attacks.</figcaption>
+      </figure>
+    </section>
+
+    <section id="how" class="section">
+      <div class="section-head">
+        <p class="kicker">How it works</p>
+        <h2>One hello. One answer. One grade.</h2>
+      </div>
+      <ol class="steps">
+        <li class="card">
+          <svg viewBox="0 0 120 80" aria-hidden="true"><rect x="22" y="18" width="76" height="48" rx="8" class="ill-card"/><path d="M22 24l38 24 38-24" class="ill-line"/><circle cx="96" cy="20" r="12" class="ill-accent"/><text x="96" y="25" class="ill-num">1</text></svg>
+          <h3>We say hello</h3>
+          <p>A real TLS 1.3 ClientHello offering <code>X25519MLKEM768</code> and classical <code>X25519</code>, exactly like a modern browser.</p>
+        </li>
+        <li class="card">
+          <svg viewBox="0 0 120 80" aria-hidden="true"><rect x="34" y="12" width="52" height="56" rx="8" class="ill-card"/><rect x="42" y="22" width="36" height="8" rx="3" class="ill-fill"/><rect x="42" y="36" width="36" height="8" rx="3" class="ill-fill"/><rect x="42" y="50" width="36" height="8" rx="3" class="ill-fill"/><circle cx="96" cy="20" r="12" class="ill-accent"/><text x="96" y="25" class="ill-num">2</text></svg>
+          <h3>Your server picks</h3>
+          <p>Its ServerHello names the key exchange it chose. That part of the handshake is unencrypted, so we read it and hang up.</p>
+        </li>
+        <li class="card">
+          <svg viewBox="0 0 120 80" aria-hidden="true"><circle cx="60" cy="38" r="24" class="ill-card"/><text x="60" y="48" class="ill-grade">A</text><path d="M48 60l-6 16 18-8 18 8-6-16" class="ill-ribbon"/><circle cx="96" cy="20" r="12" class="ill-accent"/><text x="96" y="25" class="ill-num">3</text></svg>
+          <h3>You get a grade</h3>
+          <p>Plus a copy-paste fix for nginx, Apache, Caddy, Go, Node.js, HAProxy, Cloudflare or AWS, and a badge once you're green.</p>
+        </li>
+      </ol>
+      <div class="scale" role="list" aria-label="Grade scale">
+        <div role="listitem"><b class="g g-A">A</b><span>Post-quantum hybrid key exchange</span></div>
+        <div role="listitem"><b class="g g-B">B</b><span>Supports it after a retry round trip</span></div>
+        <div role="listitem"><b class="g g-C">C</b><span>TLS 1.3, classical key exchange</span></div>
+        <div role="listitem"><b class="g g-D">D</b><span>TLS 1.2 or older</span></div>
+        <div role="listitem"><b class="g g-F">F</b><span>Handshake refused</span></div>
+      </div>
+    </section>
+
+    <section id="timeline" class="section">
+      <div class="section-head">
+        <p class="kicker">The clock</p>
+        <h2>The deadlines are already set</h2>
+      </div>
+      <ol class="timeline">
+        <li><span class="yr">2024</span><b>ML-KEM standardised</b><span>NIST publishes FIPS 203, the algorithm inside X25519MLKEM768.</span></li>
+        <li><span class="yr">2025</span><b>CNSA 2.0: prefer PQ</b><span>NSA guidance: web browsers, servers and cloud services should support and prefer post-quantum algorithms.</span></li>
+        <li class="now"><span class="yr">2026</span><b>You are here</b><span id="now-stat">Most major browsers and CDNs already negotiate it by default.</span></li>
+        <li><span class="yr">2030</span><b>RSA &amp; ECC deprecated</b><span>Proposed in NIST IR 8547 (draft) for 112-bit-security classical algorithms.</span></li>
+        <li><span class="yr">2033</span><b>CNSA 2.0: PQ only</b><span>Web and cloud services in US national security systems use post-quantum algorithms exclusively.</span></li>
+        <li><span class="yr">2035</span><b>Classical disallowed</b><span>NIST IR 8547 draft target, and the US federal migration goal set in NSM-10.</span></li>
+      </ol>
+    </section>
+
+    <section id="browser" class="section split">
+      <div class="card browser-card">
+        <svg viewBox="0 0 200 130" aria-hidden="true" class="browser-art">
+          <rect x="10" y="10" width="180" height="110" rx="12" class="ill-card"/>
+          <path d="M10 34H190" class="ill-line"/>
+          <circle cx="26" cy="22" r="4" class="dot-a"/><circle cx="40" cy="22" r="4" class="dot-b"/><circle cx="54" cy="22" r="4" class="dot-c"/>
+          <rect x="70" y="16" width="104" height="12" rx="6" class="ill-fill"/>
+          <use href="#i-lock" x="80" y="52" width="40" height="40" class="lock-icon" id="browser-lock"/>
+        </svg>
+        <div>
+          <p class="kicker">Your browser</p>
+          <h2>Is <em>your</em> browser post-quantum?</h2>
+          <p id="browser-result" class="sub">Checking…</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="badge" class="section split">
+      <div>
+        <p class="kicker">Show it off</p>
+        <h2>A badge that keeps you honest</h2>
+        <p class="sub">Add a PQGRADE badge to your footer or README. It re-checks your site hourly and links to your live report,
+          so it only stays green while you do.</p>
+        <pre class="snippet">&lt;a href="https://pqgrade.com/<b>example.com</b>"&gt;
+  &lt;img src="https://pqgrade.com/badge/<b>example.com</b>.svg"
+       alt="PQGRADE post-quantum TLS grade" height="20"&gt;
+&lt;/a&gt;</pre>
+      </div>
+      <div class="card badge-demo" aria-label="Badge examples">
+        <div class="demo-row"><span class="demo-label">README</span>
+          <svg width="91" height="20" role="img" aria-label="PQGRADE A"><clipPath id="bd1"><rect width="91" height="20" rx="3"/></clipPath><g clip-path="url(#bd1)"><rect width="67" height="20" fill="#3b4049"/><rect x="67" width="24" height="20" fill="#2f9e44"/></g><g fill="#fff" font-family="Verdana,Geneva,sans-serif" font-size="11" font-weight="bold" text-anchor="middle"><text x="33.5" y="14">PQGRADE</text><text x="79" y="14">A</text></g></svg>
+        </div>
+        <div class="demo-row demo-dark"><span class="demo-label">Dark footer</span>
+          <svg width="91" height="20" role="img" aria-label="PQGRADE A, dark style"><rect x=".5" y=".5" width="90" height="19" rx="4" fill="#16171a" stroke="#34363c"/><g font-family="Verdana,Geneva,sans-serif" font-size="11" font-weight="bold" text-anchor="middle"><text x="33.5" y="14" fill="#a5abb5">PQGRADE</text><text x="77" y="14" fill="#51cf66">A</text></g></svg>
+        </div>
+        <div class="demo-row"><span class="demo-label">After a regression</span>
+          <svg width="91" height="20" role="img" aria-label="PQGRADE C"><clipPath id="bd3"><rect width="91" height="20" rx="3"/></clipPath><g clip-path="url(#bd3)"><rect width="67" height="20" fill="#3b4049"/><rect x="67" width="24" height="20" fill="#e8590c"/></g><g fill="#fff" font-family="Verdana,Geneva,sans-serif" font-size="11" font-weight="bold" text-anchor="middle"><text x="33.5" y="14">PQGRADE</text><text x="79" y="14">C</text></g></svg>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="section">
+      <div class="section-head"><p class="kicker">Questions</p><h2>The fine print</h2></div>
+      <div class="faq">
+        <details><summary>Does an A mean my site is "quantum safe"?</summary>
+          <p>No, and we never say that. An A means your key exchange resists "harvest now, decrypt later". Your certificate is still RSA or ECDSA,
+            like everyone's: public CAs don't issue post-quantum certificates yet. That matters later, for live impersonation, not for recorded traffic.</p></details>
+        <details><summary>What exactly do you send to my server?</summary>
+          <p>One TCP connection, one TLS ClientHello, then we read the ServerHello and close. No handshake completion, no HTTP request, no login.
+            Results are cached for an hour. Details in <a href="https://github.com/yohita/pqgrade/blob/main/SECURITY.md" rel="noopener">SECURITY.md</a>.</p></details>
+        <details><summary>Can I opt out?</summary>
+          <p>Yes. Add a DNS TXT record <code>pqgrade-optout=1</code> on the hostname. Checks, badges and scans will skip it.</p></details>
+        <details><summary>Why is microsoft.com an A but office.com a C?</summary>
+          <p>Different hostnames often sit behind different load balancers or CDNs, and each one negotiates TLS on its own.
+            Check every hostname you care about, especially APIs and login pages.</p></details>
+        <details><summary>Can I check internal or private servers?</summary>
+          <p>Not from this site: we refuse private and reserved addresses on purpose. The probe is open source, so you can run it inside your own network,
+            or try <code>openssl s_client -groups X25519MLKEM768 -connect host:443</code> with OpenSSL 3.5+.</p></details>
+      </div>
     </section>
   </main>
-  <footer>Built by <a href="https://yohita.com" rel="noopener">Yohita</a></footer>
+
+  <footer class="footer">
+    <div>Built by <a href="https://yohita.com" rel="noopener">Yohita</a> · <a href="https://github.com/yohita/pqgrade" rel="noopener">Source</a> · <a href="https://github.com/yohita/pqgrade/blob/main/SECURITY.md" rel="noopener">Security &amp; opt-out</a></div>
+    <div class="fine">pqgrade checks key exchange only. It is not a security audit.</div>
+  </footer>
   <script src="/app.js" type="module"></script>
 </body>
 </html>
